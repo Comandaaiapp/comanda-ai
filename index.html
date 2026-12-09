@@ -87,6 +87,13 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:22px 0 10px}
 .seg{display:flex;background:rgba(255,255,255,.07);border-radius:14px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;height:40px;border-radius:11px;font-weight:700;font-size:15px;color:var(--muted)}
 .seg button.on{background:rgba(255,255,255,.14);color:var(--text)}
+.imp-cta{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;margin:0 0 14px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.imp-cta>span:first-child{font-size:24px}.imp-cta small{display:block;color:var(--muted,#9aa);font-size:13px;margin-top:2px}.imp-cta .chev{margin-left:auto;font-size:22px;opacity:.6}
+.imp-ta{min-height:220px;resize:vertical;font-size:15px;line-height:1.45;padding:12px;height:auto}
+.imp-row{display:grid;grid-template-columns:1fr 92px 34px;gap:8px;align-items:center;margin-bottom:8px}
+.imp-row .inp{height:42px;font-size:15px}.imp-row .x{height:42px;border-radius:12px;background:transparent;border:1px solid var(--stroke);color:var(--danger,#f66);font-size:18px}
+.imp-cat{display:flex;align-items:center;gap:8px;margin:18px 0 8px}.imp-cat .inp{height:38px;font-weight:700}
+.imp-warn .inp{border-color:var(--warn)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid var(--stroke);font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -235,6 +242,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:22px 0 10px}
     <div class="eyebrow">Produtos & insumos</div>
     <h1>Estoque <button class="btn btn-ghost round" onclick="editProduct()" aria-label="Novo produto">+</button></h1>
     <div class="chips" id="est-chips"></div>
+    <button class="glass imp-cta" onclick="abrirImport()"><span>📋</span><span><b>Importar cardápio</b><small>Cole a lista ou o texto da foto do seu cardápio</small></span><span class="chev">›</span></button>
     <div id="estoque-body"></div>
   </section>
 
@@ -325,6 +333,14 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:22px 0 10px}
   <div class="sh-head"><h3 id="pe-title">Produto</h3><button class="btn btn-ghost btn-sm" onclick="closeSheets()">Cancelar</button></div>
   <div class="sh-body" id="pe-body"></div>
   <div class="sh-foot row"><button class="btn btn-ghost" style="flex:0 0 auto" onclick="closeSheets()">Cancelar</button><button class="btn btn-primary" onclick="saveProduct()">Salvar</button></div>
+</div>
+
+<!-- Importar cardápio -->
+<div class="sheet full" id="sh-imp">
+  <div class="grab"></div>
+  <div class="sh-head"><h3 id="imp-title">Importar cardápio</h3><button class="btn btn-ghost btn-sm" onclick="closeSheets()">Cancelar</button></div>
+  <div class="sh-body" id="imp-body"></div>
+  <div class="sh-foot row" id="imp-foot"></div>
 </div>
 
 <!-- Nova entrada -->
@@ -1240,6 +1256,97 @@ function iniciarAcesso(){
   setInterval(() => { if(!$('gate').hidden && acesso.status === 'pendente') checarAcesso(); }, 15000);
   setInterval(() => checarAcesso(), 30*60e3);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) checarAcesso(); });
+}
+
+/* ================== Importar cardápio (colar texto) ================== */
+let imp = {texto:'', itens:[], modo:'trocar', passo:1};
+const IMP_EX = `CERVEJAS LONG NECK
+Heineken ........ R$ 11,99
+Corona ........ R$ 11,99
+
+PETISCOS
+Batata Frita com Cheddar e Bacon ..... R$ 35,00
+Anéis de Cebola ..... 35`;
+function abrirImport(){ imp = {texto:'', itens:[], modo:'trocar', passo:1}; renderImp(); openSheet('sh-imp'); }
+const titulo = t => t.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E|Com|Ao|À|Na|No|C\/)\b/g,w=>w.toLowerCase());
+function lerCardapio(txt){
+  const out = []; let catAtual = 'Cardápio', pend = '';
+  for(let raw of txt.split(/\r?\n/)){
+    let l = raw.replace(/[…]/g,'...').trim(); if(!l){ pend=''; continue; }
+    const m = l.match(/^(.*?)[\s.·_–—-]*(?:R\$\s*)?(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:reais)?$/i);
+    const nome0 = m ? m[1].replace(/[\s.·_:–—-]+$/,'').trim() : '';
+    if(m && nome0 && /[a-zà-ú]/i.test(nome0) && (/R\$|[.,]\d{2}$|\.{2,}/.test(l) || /\s\d{1,4}$/.test(l))){
+      let nome = (pend ? pend+' ' : '') + nome0; pend = '';
+      if(nome===nome.toUpperCase()) nome = titulo(nome);
+      out.push({nome, preco:Number(m[2].replace(',','.')), cat:catAtual});
+    } else {
+      const sem = l.replace(/[.·_\s]{3,}$/,'').trim();
+      if(/[.·_]{3,}\s*$/.test(l) && /[a-zà-ú]/i.test(sem)){ pend=''; out.push({nome: sem===sem.toUpperCase()?titulo(sem):sem, preco:NaN, cat:catAtual}); continue; } // item sem preço
+      const letras = l.replace(/\(.*?\)/g,'').replace(/[^a-zà-úA-ZÀ-Ú]/g,''), maiusc = letras.replace(/[^A-ZÀ-Ú]/g,'').length;
+      const head = (letras.length>2 && maiusc/letras.length>0.7) || /:$/.test(l);
+      if(/^[\d(a-zà-ú]/.test(l) && !head){ pend=''; continue; }   // descrição do prato: ignora
+      if(head){ catAtual = titulo(l.replace(/[:\s]+$/,'').replace(/\(.*?\)/g,'').trim()) || catAtual; pend=''; }
+      else pend = (pend ? pend+' ' : '') + l;
+    }
+  }
+  return out;
+}
+function impCats(){ return [...new Set(imp.itens.map(i=>i.cat))]; }
+function readImp(){
+  if(imp.passo===1){ const t=$('imp-ta'); if(t) imp.texto=t.value; return; }
+  document.querySelectorAll('[data-imp]').forEach(el=>{ const [k,i]=el.dataset.imp.split(':'); const it=imp.itens[+i]; if(!it) return;
+    if(k==='n') it.nome=el.value.trim(); if(k==='p'){ const v=money(el.value); it.preco = v==null ? NaN : v; } });
+  document.querySelectorAll('[data-impcat]').forEach(el=>{ const old=el.dataset.impcat, nv=el.value.trim()||old; imp.itens.forEach(i=>{ if(i.cat===old) i.cat=nv; }); });
+}
+function impLer(){ readImp(); imp.itens = lerCardapio(imp.texto); if(!imp.itens.length) return toast('Não achei itens com preço. Confira o texto.'); imp.passo=2; renderImp(); $('imp-body').scrollTop=0; }
+function impDel(i){ readImp(); imp.itens.splice(i,1); renderImp(); }
+function impAdd(c){ readImp(); const idx = imp.itens.map(i=>i.cat).lastIndexOf(c); imp.itens.splice(idx+1,0,{nome:'',preco:0,cat:c}); renderImp(); }
+function renderImp(){
+  const b=$('imp-body'), f=$('imp-foot');
+  if(imp.passo===1){
+    $('imp-title').textContent='Importar cardápio';
+    b.innerHTML = `
+      <p class="note" style="margin-top:0">Cole aqui a lista do seu cardápio. Uma linha por item, com o preço no final. Títulos em MAIÚSCULAS viram categorias.</p>
+      <div class="glass" style="padding:12px 14px;margin-bottom:12px"><b>📸 Tem o cardápio em foto?</b>
+        <p class="note" style="margin:6px 0 0"><b>iPhone:</b> abra a foto, segure o dedo no texto e toque em <b>Copiar</b>.<br><b>Android:</b> abra a foto no Google Fotos, toque em <b>Lens → Texto → Copiar</b>.<br>Depois é só colar aqui embaixo.</p></div>
+      <label class="field"><span>Texto do cardápio</span><textarea class="inp imp-ta" id="imp-ta" placeholder="${esc(IMP_EX)}">${esc(imp.texto)}</textarea></label>
+      <p class="note">Não conseguiu? <a href="https://wa.me/5511976186328?text=${encodeURIComponent('Oi! Quero subir o cardápio do meu bar no Comanda Aí. Vou mandar a foto.')}" target="_blank" style="color:var(--a1)">Manda a foto no nosso WhatsApp</a> que a gente monta pra você.</p>`;
+    f.innerHTML = `<button class="btn btn-ghost" style="flex:0 0 auto" onclick="closeSheets()">Cancelar</button><button class="btn btn-primary" onclick="impLer()">Ler cardápio</button>`;
+    return;
+  }
+  $('imp-title').textContent='Confira os itens';
+  const cats = impCats(), n = imp.itens.length, ruins = imp.itens.filter(i=>!i.nome||!(i.preco>=0)).length;
+  b.innerHTML = `
+    <p class="note" style="margin-top:0">Achei <b>${n} itens</b> em <b>${cats.length} categorias</b>. Corrija o que precisar antes de salvar.</p>
+    <div class="chips" style="flex-wrap:wrap">${[['trocar','Trocar meu cardápio'],['somar','Adicionar ao que já tenho']].map(([k,l])=>`<button class="chip ${imp.modo===k?'on':''}" onclick="readImp();imp.modo='${k}';renderImp()">${l}</button>`).join('')}</div>
+    <p class="note" style="margin:0 0 6px">${imp.modo==='trocar'?'Os produtos atuais saem e entram estes. Vendas e histórico continuam.':'Itens com o mesmo nome têm o preço atualizado; os novos são adicionados.'}</p>
+    ${cats.map(c=>`<div class="imp-cat"><input class="inp" data-impcat="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"></div>
+      ${imp.itens.map((it,i)=>it.cat!==c?'':`<div class="imp-row ${!it.nome||!(it.preco>=0)?'imp-warn':''}"><input class="inp" data-imp="n:${i}" value="${esc(it.nome)}" placeholder="Nome do item"><input class="inp" data-imp="p:${i}" inputmode="decimal" value="${it.preco>=0?it.preco.toLocaleString('pt-BR',{minimumFractionDigits:2}):''}" placeholder="R$"><button class="x" onclick="impDel(${i})" aria-label="Tirar">×</button></div>`).join('')}
+      <button class="btn btn-ghost btn-sm" onclick="impAdd('${esc(c).replace(/'/g,"\\'")}')">+ item em ${esc(c)}</button>`).join('')}
+    ${ruins?`<p class="note" style="color:var(--warn)">${ruins} item(ns) sem nome ou preço — corrija ou tire.</p>`:''}`;
+  f.innerHTML = `<button class="btn btn-ghost" style="flex:0 0 auto" onclick="readImp();imp.passo=1;renderImp()">Voltar</button><button class="btn btn-primary" onclick="impSalvar()">Salvar ${n} itens</button>`;
+}
+function impSalvar(){
+  readImp();
+  const itens = imp.itens.filter(i=>i.nome);
+  if(itens.some(i=>!(i.preco>=0))) return toast('Tem item sem preço. Corrija ou tire.');
+  if(!itens.length) return toast('Nenhum item para salvar');
+  if(imp.modo==='trocar' && open.some(c=>c.itens.length)) return toast('Feche as comandas abertas antes de trocar o cardápio');
+  const slugN = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const novos = [];
+  for(const it of itens){
+    const ex = imp.modo==='somar' && products.find(p=>p.cat!=='Insumos' && slugN(p.nome)===slugN(it.nome));
+    if(ex){ ex.preco = it.preco; continue; }
+    let id = slugN(it.nome)||uid(); while(P(id)||novos.some(p=>p.id===id)) id += '-'+uid().slice(-3);
+    novos.push({id, nome:it.nome, cat:it.cat, preco:it.preco, estoque:null, minimo:null, baixa:[], ativo:true});
+  }
+  if(imp.modo==='trocar') products = [...products.filter(p=>p.cat==='Insumos'), ...novos];
+  else products.push(...novos);
+  const usadas = [...new Set(products.map(p=>p.cat))];
+  CATS = [...new Set([...(imp.modo==='trocar'?[]:CATS.filter(c=>c!=='Insumos')), ...impCats(), 'Insumos'])].filter(c=>c==='Insumos'||usadas.includes(c));
+  try{ localStorage.setItem('ca_cats', JSON.stringify(CATS)); }catch(e){}
+  cfg.migChopp = true; persist(); closeSheets(); estCat='Todos'; render();
+  toast(`✅ Cardápio salvo: ${itens.length} itens`);
 }
 
 /* ================== Cardápio por link (?cardapio=nome) ================== */
