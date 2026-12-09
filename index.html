@@ -242,7 +242,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:22px 0 10px}
     <div class="eyebrow">Produtos & insumos</div>
     <h1>Estoque <button class="btn btn-ghost round" onclick="editProduct()" aria-label="Novo produto">+</button></h1>
     <div class="chips" id="est-chips"></div>
-    <button class="glass imp-cta" onclick="abrirImport()"><span>📋</span><span><b>Importar cardápio</b><small>Cole a lista ou o texto da foto do seu cardápio</small></span><span class="chev">›</span></button>
+    <button class="glass imp-cta" onclick="abrirImport()"><span>📋</span><span><b>Importar cardápio</b><small>Digite seu código ou cole a lista do cardápio</small></span><span class="chev">›</span></button>
     <div id="estoque-body"></div>
   </section>
 
@@ -1303,10 +1303,22 @@ function impDel(i){ readImp(); imp.itens.splice(i,1); renderImp(); }
 function impAdd(c){ readImp(); const idx = imp.itens.map(i=>i.cat).lastIndexOf(c); imp.itens.splice(idx+1,0,{nome:'',preco:0,cat:c}); renderImp(); }
 function renderImp(){
   const b=$('imp-body'), f=$('imp-foot');
+  if(imp.passo===3){
+    const j = imp.pronto, cs = [...new Set(j.produtos.map(p=>p.cat))];
+    $('imp-title').textContent='Carregar cardápio';
+    b.innerHTML = `<div class="glass" style="padding:16px;margin-bottom:12px"><b style="font-size:18px">${esc(j.nome||'Cardápio')}</b>
+      <p class="note" style="margin:6px 0 0">${j.produtos.length} itens em ${cs.length} categorias: ${cs.map(esc).join(', ')}.</p></div>
+      <p class="note">Os produtos deste aparelho serão trocados pelos deste cardápio. <b>Vendas e histórico continuam.</b></p>
+      ${open.some(c=>c.itens.length)?`<p class="note" style="color:var(--warn)">Feche as comandas abertas antes de carregar.</p>`:''}`;
+    f.innerHTML = `<button class="btn btn-ghost" style="flex:0 0 auto" onclick="closeSheets()">Agora não</button><button class="btn btn-primary" onclick="aplicarCardapio()">Carregar cardápio</button>`;
+    return;
+  }
   if(imp.passo===1){
     $('imp-title').textContent='Importar cardápio';
     b.innerHTML = `
-      <p class="note" style="margin-top:0">Cole aqui a lista do seu cardápio. Uma linha por item, com o preço no final. Títulos em MAIÚSCULAS viram categorias.</p>
+      <div class="glass" style="padding:12px 14px;margin-bottom:12px"><b>🔑 Recebeu um código de cardápio?</b>
+        <div class="row" style="margin-top:8px;align-items:center"><input class="inp" id="imp-cod" placeholder="ex.: cliente-01" autocapitalize="none" autocorrect="off" style="height:44px"><button class="btn btn-primary btn-sm" style="flex:0 0 auto;height:44px" onclick="readImp();buscarCardapio($('imp-cod').value)">Carregar</button></div></div>
+      <p class="note" style="margin-top:4px">Ou cole aqui a lista do seu cardápio. Uma linha por item, com o preço no final. Títulos em MAIÚSCULAS viram categorias.</p>
       <div class="glass" style="padding:12px 14px;margin-bottom:12px"><b>📸 Tem o cardápio em foto?</b>
         <p class="note" style="margin:6px 0 0"><b>iPhone:</b> abra a foto, segure o dedo no texto e toque em <b>Copiar</b>.<br><b>Android:</b> abra a foto no Google Fotos, toque em <b>Lens → Texto → Copiar</b>.<br>Depois é só colar aqui embaixo.</p></div>
       <label class="field"><span>Texto do cardápio</span><textarea class="inp imp-ta" id="imp-ta" placeholder="${esc(IMP_EX)}">${esc(imp.texto)}</textarea></label>
@@ -1350,25 +1362,34 @@ function impSalvar(){
 }
 
 /* ================== Cardápio por link (?cardapio=nome) ================== */
-async function importarCardapio(){
-  const slug = new URLSearchParams(location.search).get('cardapio');
-  if(!slug || !/^[a-z0-9-]+$/.test(slug)) return;
-  const limpa = () => history.replaceState(null, '', location.pathname);
+async function buscarCardapio(codigo){
+  const slug = String(codigo||'').trim().toLowerCase().replace(/\s+/g,'-');
+  if(!/^[a-z0-9-]+$/.test(slug)) { toast('Código inválido'); return; }
   try{
     const r = await fetch('cardapios/'+slug+'.json', {cache:'no-store'});
+    if(r.status===404){ toast('Não achei esse código. Confira com a gente.'); return; }
     if(!r.ok) throw 0;
     const j = await r.json();
     if(!Array.isArray(j.produtos) || !j.produtos.length) throw 0;
-    if(open.some(c=>c.itens.length)){ limpa(); return toast('Feche as comandas abertas antes de trocar o cardápio'); }
-    if(!confirm(`Carregar ${j.nome||'o cardápio'} (${j.produtos.length} itens)?\n\nOs produtos deste aparelho serão trocados pelos do cardápio. Vendas e histórico continuam.`)){ limpa(); return; }
-    const cats = Array.isArray(j.cats) && j.cats.length ? j.cats : DEFAULT_CATS;
-    CATS = cats.includes('Insumos') ? cats : [...cats, 'Insumos'];
-    products = j.produtos.map(p => ({estoque:null, minimo:null, baixa:[], ativo:true, ...p}));
-    cfg.migChopp = true;
-    try{ localStorage.setItem('ca_cats', JSON.stringify(CATS)); }catch(e){}
-    persist(); limpa(); cat = null; render();
-    toast('✅ Cardápio carregado: '+products.length+' itens');
-  }catch(e){ limpa(); toast('Não consegui carregar o cardápio. Confira a internet.'); }
+    imp = {texto:'', itens:[], modo:'trocar', passo:3, pronto:j}; renderImp(); openSheet('sh-imp');
+  }catch(e){ toast('Não consegui carregar o cardápio. Confira a internet.'); }
+}
+function aplicarCardapio(){
+  const j = imp.pronto; if(!j) return;
+  if(open.some(c=>c.itens.length)) return toast('Feche as comandas abertas antes de trocar o cardápio');
+  const cats = Array.isArray(j.cats) && j.cats.length ? j.cats : DEFAULT_CATS;
+  CATS = cats.includes('Insumos') ? cats : [...cats, 'Insumos'];
+  products = [...j.produtos.map(p => ({estoque:null, minimo:null, baixa:[], ativo:true, ...p}))];
+  cfg.migChopp = true;
+  try{ localStorage.setItem('ca_cats', JSON.stringify(CATS)); }catch(e){}
+  persist(); closeSheets(); cat = null; estCat = 'Todos'; render();
+  toast('✅ Cardápio carregado: '+j.produtos.length+' itens');
+}
+function importarCardapio(){
+  const slug = new URLSearchParams(location.search).get('cardapio');
+  if(!slug) return;
+  history.replaceState(null, '', location.pathname);
+  buscarCardapio(slug);
 }
 
 /* ================== Boot ================== */
