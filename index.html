@@ -374,7 +374,9 @@ const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 
-const CATS = ['Chopp','Cervejas','Destilados','Drinks','Energéticos','Refrigerantes','Sucos','Águas','Narguilé','Insumos'];
+const DEFAULT_CATS = ['Chopp','Cervejas','Destilados','Drinks','Energéticos','Refrigerantes','Sucos','Águas','Narguilé','Insumos'];
+// cada bar pode ter suas próprias categorias (vem junto com o cardápio importado)
+let CATS = (()=>{ try{ const c = JSON.parse(localStorage.getItem('ca_cats')); return Array.isArray(c)&&c.length ? c : DEFAULT_CATS; }catch(e){ return DEFAULT_CATS; } })();
 const DEFAULT_PRODUCTS = [
   // id, nome, cat, preço, estoque, mínimo, baixa (insumos consumidos)
   ['heineken-ln','Heineken Long Neck','Cervejas',12,120,24],
@@ -1106,7 +1108,7 @@ function restore(file){
 }
 function resetAll(){
   if(!confirm('Apagar TODAS as comandas, vendas, entradas e produtos deste aparelho?')) return;
-  Object.values(K).forEach(k=>localStorage.removeItem(k)); location.reload();
+  Object.values(K).forEach(k=>localStorage.removeItem(k)); localStorage.removeItem('ca_cats'); location.reload();
 }
 
 /* ================== Teste de interesse no Pro ================== */
@@ -1240,8 +1242,31 @@ function iniciarAcesso(){
   document.addEventListener('visibilitychange', () => { if(!document.hidden) checarAcesso(); });
 }
 
+/* ================== Cardápio por link (?cardapio=nome) ================== */
+async function importarCardapio(){
+  const slug = new URLSearchParams(location.search).get('cardapio');
+  if(!slug || !/^[a-z0-9-]+$/.test(slug)) return;
+  const limpa = () => history.replaceState(null, '', location.pathname);
+  try{
+    const r = await fetch('cardapios/'+slug+'.json', {cache:'no-store'});
+    if(!r.ok) throw 0;
+    const j = await r.json();
+    if(!Array.isArray(j.produtos) || !j.produtos.length) throw 0;
+    if(open.some(c=>c.itens.length)){ limpa(); return toast('Feche as comandas abertas antes de trocar o cardápio'); }
+    if(!confirm(`Carregar ${j.nome||'o cardápio'} (${j.produtos.length} itens)?\n\nOs produtos deste aparelho serão trocados pelos do cardápio. Vendas e histórico continuam.`)){ limpa(); return; }
+    const cats = Array.isArray(j.cats) && j.cats.length ? j.cats : DEFAULT_CATS;
+    CATS = cats.includes('Insumos') ? cats : [...cats, 'Insumos'];
+    products = j.produtos.map(p => ({estoque:null, minimo:null, baixa:[], ativo:true, ...p}));
+    cfg.migChopp = true;
+    try{ localStorage.setItem('ca_cats', JSON.stringify(CATS)); }catch(e){}
+    persist(); limpa(); cat = null; render();
+    toast('✅ Cardápio carregado: '+products.length+' itens');
+  }catch(e){ limpa(); toast('Não consegui carregar o cardápio. Confira a internet.'); }
+}
+
 /* ================== Boot ================== */
 iniciarAcesso();
+importarCardapio();
 render();
 setInterval(()=>{ if(page==='comandas' && !current) renderComandas(); }, 60000);
 // pede ao navegador para não apagar os dados sozinho (importante no iPhone)

@@ -1,0 +1,396 @@
+{
+ "nome": "Cardápio do cliente 01",
+ "cats": [
+  "Petiscos do Mar",
+  "Petiscos da Terra",
+  "Hambúrgueres",
+  "Cervejas Long Neck",
+  "Cervejas 600ml",
+  "Chopp",
+  "Drinks",
+  "Refrigerantes",
+  "Águas"
+ ],
+ "produtos": [
+  {
+   "id": "bolinho-de-caranguejo",
+   "nome": "Bolinho de Caranguejo",
+   "cat": "Petiscos do Mar",
+   "preco": 45,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "aneis-de-lula-empanados",
+   "nome": "Anéis de Lula Empanados",
+   "cat": "Petiscos do Mar",
+   "preco": 35,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "camarao-empanado",
+   "nome": "Camarão Empanado",
+   "cat": "Petiscos do Mar",
+   "preco": 50,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "file-de-tilapia-empanado",
+   "nome": "Filé de Tilápia Empanado",
+   "cat": "Petiscos do Mar",
+   "preco": 45,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "petisco-terra-e-mar",
+   "nome": "Petisco Terra e Mar",
+   "cat": "Petiscos do Mar",
+   "preco": 40,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "file-na-chapa-c-queijo-coalho",
+   "nome": "Filé na Chapa c/ Queijo Coalho",
+   "cat": "Petiscos da Terra",
+   "preco": 49.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "frango-a-passarinho-c-calabresa-e-batata",
+   "nome": "Frango à Passarinho c/ Calabresa e Batata",
+   "cat": "Petiscos da Terra",
+   "preco": 45,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "coxinha-da-asa-ao-molho-da-casa",
+   "nome": "Coxinha da Asa ao Molho da Casa",
+   "cat": "Petiscos da Terra",
+   "preco": 39.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "aneis-de-cebola",
+   "nome": "Anéis de Cebola",
+   "cat": "Petiscos da Terra",
+   "preco": 35,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "linguica-de-costela-c-queijo-da-casa",
+   "nome": "Linguiça de Costela c/ Queijo da Casa",
+   "cat": "Petiscos da Terra",
+   "preco": 49.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "file-com-fritas",
+   "nome": "Filé com Fritas",
+   "cat": "Petiscos da Terra",
+   "preco": 35,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "batata-frita-c-cheddar-e-bacon",
+   "nome": "Batata Frita c/ Cheddar e Bacon",
+   "cat": "Petiscos da Terra",
+   "preco": 35,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "big-turbo-vo-jorge",
+   "nome": "Big Turbo Vô Jorge",
+   "cat": "Hambúrgueres",
+   "preco": 39.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "lagarto-ao-vinagrete",
+   "nome": "Lagarto ao Vinagrete",
+   "cat": "Hambúrgueres",
+   "preco": 45,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "heineken-ln",
+   "nome": "Heineken LN",
+   "cat": "Cervejas Long Neck",
+   "preco": 11.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "corona-ln",
+   "nome": "Corona LN",
+   "cat": "Cervejas Long Neck",
+   "preco": 11.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "stella-artois-ln",
+   "nome": "Stella Artois LN",
+   "cat": "Cervejas Long Neck",
+   "preco": 11.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "stella-gold-ln",
+   "nome": "Stella Gold LN",
+   "cat": "Cervejas Long Neck",
+   "preco": 11.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "spaten-ln",
+   "nome": "Spaten LN",
+   "cat": "Cervejas Long Neck",
+   "preco": 11.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "original-600ml",
+   "nome": "Original 600ml",
+   "cat": "Cervejas 600ml",
+   "preco": 14.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "amstel-600ml",
+   "nome": "Amstel 600ml",
+   "cat": "Cervejas 600ml",
+   "preco": 14.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "antartica-600ml",
+   "nome": "Antártica 600ml",
+   "cat": "Cervejas 600ml",
+   "preco": 14.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "brahma-600ml",
+   "nome": "Brahma 600ml",
+   "cat": "Cervejas 600ml",
+   "preco": 14.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "heineken-600ml",
+   "nome": "Heineken 600ml",
+   "cat": "Cervejas 600ml",
+   "preco": 14.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "stella-gold-600ml",
+   "nome": "Stella Gold 600ml",
+   "cat": "Cervejas 600ml",
+   "preco": 14.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "chope-louvada-300ml",
+   "nome": "Chope Louvada 300ml",
+   "cat": "Chopp",
+   "preco": 9.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "chope-brahma-300ml",
+   "nome": "Chope Brahma 300ml",
+   "cat": "Chopp",
+   "preco": 11.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "caipirinha",
+   "nome": "Caipirinha",
+   "cat": "Drinks",
+   "preco": 19.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "gin-tropical",
+   "nome": "Gin Tropical",
+   "cat": "Drinks",
+   "preco": 29.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "aperol-spritz",
+   "nome": "Aperol Spritz",
+   "cat": "Drinks",
+   "preco": 32.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "negroni",
+   "nome": "Negroni",
+   "cat": "Drinks",
+   "preco": 29.99,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "coca-cola-lata",
+   "nome": "Coca-Cola Lata",
+   "cat": "Refrigerantes",
+   "preco": 5,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "coca-cola-zero-lata",
+   "nome": "Coca-Cola Zero Lata",
+   "cat": "Refrigerantes",
+   "preco": 5,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "fanta-uva-lata",
+   "nome": "Fanta Uva Lata",
+   "cat": "Refrigerantes",
+   "preco": 5,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "fanta-laranja-lata",
+   "nome": "Fanta Laranja Lata",
+   "cat": "Refrigerantes",
+   "preco": 5,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "sprite-lata",
+   "nome": "Sprite Lata",
+   "cat": "Refrigerantes",
+   "preco": 5,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "agua-sem-gas",
+   "nome": "Água sem gás",
+   "cat": "Águas",
+   "preco": 4,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  },
+  {
+   "id": "agua-com-gas",
+   "nome": "Água com gás",
+   "cat": "Águas",
+   "preco": 4,
+   "estoque": null,
+   "minimo": null,
+   "baixa": [],
+   "ativo": true
+  }
+ ]
+}
