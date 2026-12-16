@@ -230,7 +230,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:22px 0 10px}
 .off{opacity:.45}
 .cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));width:min(calc(100% - 24px),520px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;height:60px;padding:0 20px;border-radius:22px;background:var(--grad);color:#1a0505;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(225,29,72,.35)}
 .cartbar small{display:block;font-size:12px;font-weight:700;opacity:.75}
-.cartbar[hidden]{display:none}
+.cartbar[hidden],.tabbar[hidden]{display:none}
 .hero-c{margin:2px 0 16px;color:var(--muted);font-size:14px;line-height:1.45}
 .linkbox{font-size:12px;word-break:break-all;color:var(--muted);background:rgba(255,255,255,.05);border-radius:12px;padding:10px;margin-bottom:10px;max-height:84px;overflow:hidden}
 .foot-c{text-align:center;color:var(--dim);font-size:12px;margin:26px 0 90px}
@@ -720,7 +720,7 @@ function renderProdEd(){
   $('prod-body').innerHTML = `
     <label class="field"><span>Nome</span><input class="inp" id="pe-nome" value="${esc(e.nome)}" placeholder="Ex.: Alcatra"></label>
     <div class="seg"><button class="${e.unid==='kg'?'on':''}" onclick="lerProdEd();prodEd.unid='kg';renderProdEd()">Por kg</button><button class="${e.unid==='un'?'on':''}" onclick="lerProdEd();prodEd.unid='un';renderProdEd()">Por unidade</button></div>
-    <label class="field"><span>Preço por ${e.unid}</span><input class="inp" id="pe-preco" inputmode="decimal" value="${e.preco?String(e.preco).replace('.',','):''}" placeholder="0,00"></label>
+    <label class="field"><span>Preço por ${e.unid}</span><input class="inp" id="pe-preco" inputmode="decimal" value="${e.preco?e.preco.toFixed(2).replace('.',','):''}" placeholder="0,00"></label>
     <label class="field"><span>Grupos</span></label>
     <div class="tg">${cfg.grupos.map((g,ix)=>`<button class="chip ${(e.grupos||[]).includes(g)?'on':''}" onclick="alternarGrupo(${ix})">${esc(g)}</button>`).join('')}</div>
     <label class="field"><span>Preparos que o cliente pode escolher (separe por vírgula)</span><input class="inp" id="pe-prep" value="${esc((e.preparos||[]).join(', '))}" placeholder="Ex.: Moído, Bife, Cubos, Peça"></label>
