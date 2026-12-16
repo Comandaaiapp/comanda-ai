@@ -1,7 +1,7 @@
 {
   "name": "Mistura Aí",
   "short_name": "Mistura Aí",
-  "description": "Pedidos, pesagem e Pix para açougues",
+  "description": "Link de pedidos do açougue: o cliente monta e manda no WhatsApp",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

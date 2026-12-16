@@ -28,4 +28,4 @@ GitHub Pages, Cloudflare Pages ou Netlify. É só publicar esta pasta.
 
 ## Mistura Aí (açougues)
 
-A pasta `mistura/` tem o Mistura Aí, app de pedidos, pesagem e Pix para açougues, da mesma família. Veja `mistura/LEIA-ME.md`.
+A pasta `mistura/` tem o Mistura Aí, da mesma família: o açougue monta o cardápio e manda um link aos clientes, que fazem o pedido no celular e enviam ao WhatsApp do açougue. Veja `mistura/LEIA-ME.md`.
