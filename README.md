@@ -25,3 +25,7 @@ GitHub Pages, Cloudflare Pages ou Netlify. É só publicar esta pasta.
 - Um aparelho só. Sem backup, perder o aparelho é perder os dados.
 - Não há login.
 - Não emite cupom fiscal (NFC-e).
+
+## Mistura Aí (açougues)
+
+A pasta `mistura/` tem o Mistura Aí, app de pedidos, pesagem e Pix para açougues, da mesma família. Veja `mistura/LEIA-ME.md`.
